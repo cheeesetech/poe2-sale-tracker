@@ -12,7 +12,6 @@ def prediction():
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         page.goto(SOURCE, wait_until='domcontentloaded', timeout=60000)
-        page.get_by_role('button', name='Path of Exile 2', exact=True).click(timeout=20000)
         page.wait_for_timeout(3500)
         body = page.locator('body').inner_text()
         browser.close()
