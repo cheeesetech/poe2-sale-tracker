@@ -8,11 +8,11 @@ SOURCE = 'https://poestash.pages.dev/#poe2/campaign'
 STATE = Path('state.json')
 
 def prediction():
-    with sync_playwright() as p:
+with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         page.goto(SOURCE, wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_timeout(3500)
+        page.wait_for_timeout(10000)
         body = page.locator('body').inner_text()
         browser.close()
     # Only inspect the stash timer section, not the league countdown.
