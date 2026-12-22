@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = 'https://poestash.pages.dev/#poe2/campaign'
 STATE = Path('state.json')
+DEFAULT_ROLE_ID = '1584800314609893496'
+DEFAULT_BANNER_URL = 'https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/header.jpg'
 
 def prediction():
     with sync_playwright() as p:
@@ -59,7 +61,7 @@ def main():
                        {'name':'Source data updated','value':updated,'inline':True},
                        {'name':'Last checked','value':f'<t:{now}:R>','inline':False}],
              'footer':{'text':'Predictions can change • Check the official PoE 2 shop'}}
-    banner = os.getenv('BANNER_URL','').strip()
+    banner = os.getenv('BANNER_URL', '').strip() or DEFAULT_BANNER_URL
     if banner: embed['image'] = {'url':banner}
     payload = {'embeds':[embed], 'allowed_mentions':{'parse':[]}}
     response = None
@@ -74,7 +76,7 @@ def main():
     due = [x for x in thresholds if 0 < remaining <= x*3600 and x not in state.get('sent',[])]
     if due:
         threshold = min(due)
-        role = os.getenv('DISCORD_ROLE_ID','').strip()
+        role = os.getenv('DISCORD_ROLE_ID', '').strip() or DEFAULT_ROLE_ID
         if role and not role.isdigit(): raise RuntimeError('Role ID must contain only digits')
         prefix = f'<@&{role}> ' if role else ''
         response = discord('POST','?wait=true',json={'content':f'{prefix}🔔 **PoE 2 predicted stash tab sale:** <t:{target}:R> (<t:{target}:F>). This is an estimate, not confirmation.', 'allowed_mentions':{'parse':[], 'roles':[role] if role else []}})
